@@ -113,3 +113,14 @@ pipeline/
 .idea/
 .DS_Store
 Thumbs.db
+
+# 本机开发记录、工作区材料和截图不进入构建上下文
+/.local/
+/.opencode/
+/.openchamber/
+/.slim/
+/.temp/
+/*.png
+/*.jpg
+/*.jpeg
+/deploy/backups/
