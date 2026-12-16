@@ -1,0 +1,23 @@
+{
+  "_comment": "小组与客户经理（合成数据）。管理者名单是 M5 积分「小组榜」的上游依赖，缺失会导致积分无法录入。",
+  "groups": [
+    {
+      "name": "政企一组",
+      "sort_order": 10,
+      "managers": [
+        { "name": "张三", "sort_order": 10 },
+        { "name": "李四", "sort_order": 20 },
+        { "name": "王五", "sort_order": 30 }
+      ]
+    },
+    {
+      "name": "政企二组",
+      "sort_order": 20,
+      "managers": [
+        { "name": "赵六", "sort_order": 10 },
+        { "name": "钱七", "sort_order": 20 },
+        { "name": "孙八", "sort_order": 30 }
+      ]
+    }
+  ]
+}

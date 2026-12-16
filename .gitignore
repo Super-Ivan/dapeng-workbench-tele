@@ -1,0 +1,150 @@
+# ============================================================
+# 原始参考资料：含真实客户数据 / 凭据 / 400MB 历史产物
+# 绝不允许进入版本库（开源发布时尤其重要）
+# ============================================================
+原始参考资料/
+资料备份/
+
+# 工作区本地记忆（含真实姓名与内部信息，仅本地保留）
+.workbuddy/
+
+# 表格类一律不入库（客户清单、积分表等均为真实业务数据）
+*.xlsx
+*.xls
+*.csv
+!docs/**/*.csv
+# 例外：种子目录下的是**合成数据**，必须入库 ——
+# 否则 clone 下来跑 seed_demo 会直接 FileNotFoundError，
+# 「clone → 导演示数据 → 看效果」这条路径断掉。
+# 该目录只允许合成数据，硬规则见 backend/seeds/README.md
+!backend/seeds/*.csv
+
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ============================================================
+# Node / 前端
+# ============================================================
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# 前端构建产物注入点：由 `npm run build`（outDir 指向 backend/static）生成，
+# 文件名带内容哈希，入库只会制造无意义 diff
+backend/static/
+
+# ============================================================
+# 数据与运行产物（SQLite、管道产出、日志、缓存）
+# ============================================================
+data/
+!data/seed/
+!data/seed/**
+# 宿主上的卷外备份目录（compose.nas.yml 的 BACKUP_HOST_DIR 默认值）。
+# 里面是**生产库的完整备份**（含真实客户数据），绝不允许入库。
+deploy/backups/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+pipeline/reports/
+pipeline/state/
+pipeline/logs/
+pipeline/archive/
+#: 采集层运行产物。**不入库**：每次采集都会重新生成（raw / normalized / matched
+#: 三份快照），入库会让每次跑采集都产生一堆无意义的 diff；
+#: 而且采集到的原文摘要属于「运行数据」而非「代码」，本就不该进版本库。
+#: 真正的数据在工作台的 SQLite 里（经 HTTP 契约写入），这里只是过程快照。
+pipeline/output/
+logs/
+
+# ============================================================
+# 密钥与本地配置（务必只提交 .env.example）
+# ============================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+secrets/
+
+# ============================================================
+# 编辑器 / 系统
+# ============================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+~$*
+.temp/
+
+# 真实资料目录（含真实客户数据/监控日报历史，本地保留、永不入库）
+*原始参考资料*/
+
+# 截图文件不入库
+/*.png
+
+# 区域特定词本地词表（含真实地名，仅本机使用、永不入库）
+
+backend/tests/*.local.txt
+
+# 工具产物（OpenChamber 浏览器面板截图等，属本机临时物）
+.openchamber/
+.opencode/
+
+# deepwork 会话状态（本机进度文件，不入库）
+.slim/deepwork/
+
+
+# 本地配置、个人数据与构建输出
+.env
+.env.*
+!.env.example
+*.pem
+*.crt
+*.key
+*.p12
+*.jks
+*.keystore
+*.db*
+*.sqlite*
+*.log
+*.zip
+*.fpk
+*.apk
+*.aab
+*.jsonl
+*.local.*
+node_modules/
+__pycache__/
+.venv/
+*.py[cod]
+build/
+dist/
+output/
+data/
+backups/
+.private/
+tls/
+.browser/
+.codex*/
+.opencode/

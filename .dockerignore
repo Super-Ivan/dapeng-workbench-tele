@@ -1,0 +1,115 @@
+# ============================================================
+# Docker 构建上下文排除清单
+#
+# ⚠️ 这个文件同时是一道**数据安全闸门**，不只是提速手段。
+#    `原始参考资料/`、`backend/data/*.db` 与 `.env` 含真实政企客户数据与凭据
+#    （见 README「数据安全」），一旦进了构建上下文，就会被 COPY 进镜像层、
+#    随镜像分发出去。镜像层即使后续删除文件也仍可被提取，所以必须在这里挡住。
+#
+# ⚠️⚠️ 匹配语义（这个文件曾经在这里踩过坑，务必先读）：
+#    Docker 用的是 Go `filepath.Match` 风格的匹配，**`*` 不跨 `/`**，
+#    而且只对「文件路径本身」和「它的各级父目录」做匹配。
+#    因此 `*.xlsx` 只排除**根目录**下的 xlsx —— 排除不到
+#    `原始参考资料/客户清单/xxx.xlsx`（深度 2）。`data/` 同理，
+#    只排除根级 data/，排除不到 `backend/data/`。
+#    要覆盖任意层级必须显式写 `**/`。本文件的所有文件名类规则都带 `**/`。
+# ============================================================
+
+# --- 真实数据与凭据：绝不进镜像 ---
+原始参考资料/
+**/原始参考资料/
+*原始参考资料*/
+**/*原始参考资料*/
+资料备份/
+**/资料备份/
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+
+# --- 表格类：真实业务数据（客户清单、积分表等）---
+*.xlsx
+**/*.xlsx
+*.xls
+**/*.xls
+# 例外：种子目录下的是**合成数据**，必须进镜像 ——
+# entrypoint.sh 在 SEED_DEMO=true 时会跑 seed_demo，它读的正是这个 CSV。
+# 被排除的话 seed_demo 抛 FileNotFoundError，配合 set -e 会让容器直接起不来。
+# 该目录只允许合成数据，硬规则见 backend/seeds/README.md
+*.csv
+**/*.csv
+!backend/seeds/*.csv
+
+# --- 运行期数据：由卷挂载，不进镜像 ---
+# 实际存在的是 backend/data/（不是根级 data/），故必须带 **/
+data/
+**/data/
+# 前端构建产物注入点：由构建阶段 COPY --from 注入，不从上下文带
+backend/static/
+
+# --- 数据库文件：含真实数据，绝不入镜像层 ---
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.sqlite
+**/*.sqlite3
+
+# --- 版本控制与工具 ---
+.git/
+.gitattributes
+.gitignore
+.github/
+
+# --- 依赖与构建缓存（镜像内会重新安装）---
+node_modules/
+**/node_modules/
+frontend/dist/
+.pytest_cache/
+**/.pytest_cache/
+**/__pycache__/
+**/*.py[cod]
+.venv/
+**/.venv/
+venv/
+**/venv/
+
+# --- 测试：不进运行镜像 ---
+backend/tests/
+
+# --- 工作区本地记忆（含真实姓名与内部信息）---
+.workbuddy/
+
+# --- 文档与参考资料：不影响运行，减小上下文 ---
+#
+# ⚠️ 这里是 `docs/*` 而不是 `docs/`，**不要"顺手简化"回去** ——
+#    两者在匹配层结果相同，但在 Docker 的遍历行为上不同：
+#    `docs/` 会把 `docs` 目录**本身**标记为排除，遍历器遇到被排除的目录会直接
+#    剪枝（SkipDir），**根本不会进入该目录**，于是下面那条 `!` 例外永远没机会生效。
+#    `docs/*` 只排除目录的**内容**、不排除目录本身 → 遍历器会进入 docs/，
+#    例外按文件级生效。
+#    这与本文件里已经用了很久、验证可用的 `!backend/alembic/README.md`
+#    是同一个机制（那里 `backend/alembic/` 也没被整体排除）。
+#
+# ⚠️ `docs/COLLECTOR-CONTRACT.md` **必须进镜像**（功能性要求，不是"顺手带文档"）：
+#    工作台通过 `GET /api/ingest/contract` 把这份规范提供给采集方/Agent
+#    （文件路径在跨机、容器、采集器单独部署时都够不到，只有工作台地址保证可达）。
+#    缺了它那个端点返回 503，Agent 拿不到完整字段规范与示例。
+#    测试见 tests/test_dockerignore_gate.py 与 tests/test_ingest_contract.py。
+docs/*
+pipeline/
+*.md
+**/*.md
+!backend/alembic/README.md
+!docs/COLLECTOR-CONTRACT.md
+
+# --- 编辑器与系统杂物 ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

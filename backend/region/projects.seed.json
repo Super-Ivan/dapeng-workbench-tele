@@ -1,0 +1,225 @@
+{
+  "_comment": [
+    "区域 profile —— 示范新区示例。区域配置外置是开源通用化的关键（PROJECT_SPEC D21）：",
+    "换片区只需替换本目录，不改任何代码。部署方可用 REGION_PROFILE_DIR 指向自己的 profile。",
+    "",
+    "内容说明：本项目池为**公开信息**（政府公开项目名称、公开地名与公开主体名），",
+    "不含任何客户联系方式、契约金额或凭据，故可作为仓库内示例随开源版发布。",
+    "真实客户数据（原始参考资料/）绝不入库，两者是不同的东西。",
+    "",
+    "本文件与采集层的 config/projects.seed.json 同构，新增了 sector 字段：",
+    "项目板块归属由 sector 表达（板块是唯一分组轴，ADR-010）。事件的板块归属由",
+    "匹配到的项目继承（event.project_id → project.sector_id），没有匹配项目的事件标「未归类」。",
+    "赛道(track) / 片区链(chain) 已废弃，本文件不再包含这两个字段。",
+    "",
+    "stage 字段：项目阶段，取值 planning(规划) / filing(报建) / construction(在建) /",
+    "completed(竣工) / operation(运营)。本文件为**合成演示数据**，stage 仅为演示取值，",
+    "不含任何真实日期或金额，与真实项目无关。",
+    "",
+    "规模：18 个项目（A=9 / B=8 / C=1）。"
+  ],
+  "region": {
+    "name": "示范新区",
+    "streets": ["示范街道", "中心街道", "滨海街道"]
+  },
+  "projects": [
+    {
+      "id": "old_town_renewal",
+      "name": "旧城片区改造工程",
+      "stage": "construction",
+      "aliases": ["旧城改造", "旧城片区改造"],
+      "priority": "A",
+      "sector": "政务与公共服务",
+      "review_bucket": "旧城更新链",
+      "geography_anchors": ["示范街道", "旧城"],
+      "entity_anchors": ["城投集团"]
+    },
+    {
+      "id": "coastal_tourism",
+      "name": "滨海湾度假区开发项目",
+      "stage": "planning",
+      "aliases": ["滨海湾度假区", "滨海湾开发", "海湾度假区"],
+      "priority": "A",
+      "sector": "文旅升级",
+      "review_bucket": "滨海文旅链",
+      "geography_anchors": ["滨海街道", "滨海湾", "滨海景区"],
+      "entity_anchors": ["文旅集团", "度假区运营公司"]
+    },
+    {
+      "id": "marine_test_field",
+      "name": "海洋综合试验场",
+      "stage": "construction",
+      "aliases": ["海洋综合试验场", "海洋测试场", "开放式海域试验区", "海洋创新测试平台"],
+      "priority": "A",
+      "sector": "海洋经济",
+      "review_bucket": "低空 / 海洋 / 科研链",
+      "geography_anchors": ["滨海街道", "中心街道", "海域测试区"],
+      "entity_anchors": ["区域建设发展中心", "城投集团", "海洋发展局"]
+    },
+    {
+      "id": "flying_car_hq",
+      "name": "飞行汽车总部基地",
+      "stage": "filing",
+      "aliases": ["飞行汽车", "飞行汽车总部", "低空经济产业园"],
+      "priority": "A",
+      "sector": "低空经济",
+      "review_bucket": "低空 / 海洋 / 科研链",
+      "geography_anchors": ["中心街道", "科技园区"],
+      "entity_anchors": ["飞行汽车公司", "低空经济产业园"]
+    },
+    {
+      "id": "remote_sensing_hq",
+      "name": "商业遥感卫星接收站网总部基地",
+      "stage": "planning",
+      "aliases": ["遥感卫星", "商业遥感卫星", "接收站网总部基地"],
+      "priority": "A",
+      "sector": "低空经济",
+      "review_bucket": "低空 / 海洋 / 科研链",
+      "geography_anchors": ["中心街道", "科技园区"],
+      "entity_anchors": ["遥感卫星公司", "接收站网"]
+    },
+    {
+      "id": "archives_gazetteer",
+      "name": "档案馆·方志馆建设工程",
+      "stage": "construction",
+      "aliases": ["档案馆", "方志馆", "档案馆·方志馆"],
+      "priority": "A",
+      "sector": "政务与公共服务",
+      "review_bucket": "旧城更新链",
+      "geography_anchors": ["示范街道"],
+      "entity_anchors": ["档案馆", "方志馆"]
+    },
+    {
+      "id": "esports_park",
+      "name": "电竞产业园项目",
+      "stage": "planning",
+      "aliases": ["电竞产业园", "电竞项目"],
+      "priority": "A",
+      "sector": "文旅升级",
+      "review_bucket": "旧城更新链",
+      "geography_anchors": ["示范街道", "旧城"],
+      "entity_anchors": ["电竞产业园"]
+    },
+    {
+      "id": "agri_genome",
+      "name": "农业食品创新中心/基因组学项目",
+      "stage": "filing",
+      "aliases": ["农业食品创新中心", "农业基因组", "农科院基因组所"],
+      "priority": "A",
+      "sector": "大健康·生物医药",
+      "review_bucket": "低空 / 海洋 / 科研链",
+      "geography_anchors": ["中心街道", "科技园区"],
+      "entity_anchors": ["农业科学院", "农业基因组", "科技园区"]
+    },
+    {
+      "id": "power_plant_ai",
+      "name": "电厂AI视觉与智能巡检",
+      "stage": "operation",
+      "aliases": ["电厂", "电力公司", "AI视觉", "无人机巡检"],
+      "priority": "A",
+      "sector": "能源与能源贸易",
+      "review_bucket": "资金 / 专项债",
+      "geography_anchors": ["中心街道", "电厂"],
+      "entity_anchors": ["电力公司", "电厂"]
+    },
+    {
+      "id": "old_town_phase1",
+      "name": "古城保护与基础设施建设项目（一期）",
+      "stage": "completed",
+      "aliases": ["古城保护", "一期停车", "疏散", "监控通信"],
+      "priority": "B",
+      "sector": "文旅升级",
+      "review_bucket": "旧城更新链",
+      "geography_anchors": ["示范街道", "旧城"],
+      "entity_anchors": []
+    },
+    {
+      "id": "coastal_village_renewal",
+      "name": "滨海渔村改造工程",
+      "stage": "construction",
+      "aliases": ["滨海渔村", "渔村改造", "初步设计", "总概算"],
+      "priority": "B",
+      "sector": "政务与公共服务",
+      "review_bucket": "旧城更新链",
+      "geography_anchors": ["滨海街道", "渔村"],
+      "entity_anchors": []
+    },
+    {
+      "id": "coastal_eod",
+      "name": "滨海湾 EOD",
+      "stage": "filing",
+      "aliases": ["滨海湾 EOD", "生态治理与产业融合发展 EOD", "滨海湾片区"],
+      "priority": "B",
+      "sector": "文旅升级",
+      "review_bucket": "滨海文旅链",
+      "geography_anchors": ["滨海街道", "滨海湾"],
+      "entity_anchors": ["EOD"]
+    },
+    {
+      "id": "west_coast_tourism",
+      "name": "西线文旅带",
+      "stage": "planning",
+      "aliases": ["西线", "滨海湾", "海湾度假区", "某度假品牌", "某主题乐园", "某度假酒店"],
+      "priority": "B",
+      "sector": "文旅升级",
+      "review_bucket": "西线文旅带",
+      "geography_anchors": ["滨海街道", "西线", "海湾路"],
+      "entity_anchors": ["某度假品牌", "某度假酒店"]
+    },
+    {
+      "id": "smart_tech_park",
+      "name": "智慧科技园区",
+      "stage": "construction",
+      "aliases": ["智慧科技园区", "科技园区开发", "科技园区片区"],
+      "priority": "B",
+      "sector": "政务与公共服务",
+      "review_bucket": "低空 / 海洋 / 科研链",
+      "geography_anchors": ["中心街道", "科技园区"],
+      "entity_anchors": []
+    },
+    {
+      "id": "ocean_university",
+      "name": "海洋大学（一期/二期）",
+      "stage": "construction",
+      "aliases": ["海洋大学", "海洋博物馆", "海洋大学一期", "海洋大学二期"],
+      "priority": "B",
+      "sector": "海洋经济",
+      "review_bucket": "低空 / 海洋 / 科研链",
+      "geography_anchors": ["中心街道", "滨海街道"],
+      "entity_anchors": ["海洋大学", "海洋博物馆"]
+    },
+    {
+      "id": "community_relief",
+      "name": "社区关爱·温情护航（救助服务）",
+      "stage": "operation",
+      "aliases": ["社区关爱", "温情护航", "流浪乞讨救助", "街面露宿救助", "救助服务", "流浪乞讨人员救助", "救助管理"],
+      "priority": "B",
+      "sector": "政务与公共服务",
+      "review_bucket": "民生 / 政务采购链",
+      "geography_anchors": ["示范街道"],
+      "entity_anchors": ["社会建设局", "社会事务服务中心", "民政局", "民政"]
+    },
+    {
+      "id": "ai_inspection",
+      "name": "AI智能巡查/监测",
+      "stage": "operation",
+      "aliases": ["AI巡查", "AI监测", "智能监测", "智能巡查", "巡查发现", "监测发现", "线上+线下巡查", "AI智能巡查"],
+      "priority": "B",
+      "sector": "政务与公共服务",
+      "review_bucket": "数字政府 / 智能治理链",
+      "geography_anchors": ["示范街道", "中心街道", "滨海街道"],
+      "entity_anchors": ["社会建设局", "政务服务", "大数据", "网格", "应急"]
+    },
+    {
+      "id": "welfare_procurement",
+      "name": "民生服务采购（养老/保险/救助）",
+      "stage": "operation",
+      "aliases": ["意外伤害保险", "老年人保险", "养老服务", "老年服务", "社会救助", "福利", "公益服务"],
+      "priority": "C",
+      "sector": "政务与公共服务",
+      "review_bucket": "民生 / 政务采购链",
+      "geography_anchors": ["示范街道"],
+      "entity_anchors": ["社会建设局", "社会事务服务中心", "民政局"]
+    }
+  ]
+}

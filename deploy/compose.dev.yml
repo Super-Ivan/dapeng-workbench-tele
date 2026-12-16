@@ -1,0 +1,100 @@
+# ============================================================
+# 开发环境全栈编排（ADR-002「影响」一节明确要求）
+#
+# 与生产 compose.nas.yml 的差别只有一个目标：**热重载**。
+# 这里的两个服务都挂着源码目录、跑开发模式命令，改代码即时生效；
+# NAS 那份跑构建好的镜像、不挂源码。
+#
+# 用法（在仓库根目录执行）：
+#     docker compose -f deploy/compose.dev.yml up --build
+#
+# 起来后访问：
+#     前端（带热重载）  http://localhost:5173
+#     后端 API 直连     http://localhost:8000/api/health
+#
+# 前置：仓库根目录要有 .env（`cp .env.example .env` 并填 AUTH_PASSWORD_HASH）
+# ============================================================
+
+name: workbench-dev
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      # 开发环境跳过前端构建阶段没有意义（同一 Dockerfile），
+      # 但这里不启用 static，前端由下面的 web 服务提供
+    image: workbench:dev
+    container_name: workbench-api-dev
+    # 覆盖入口脚本的默认行为，直接跑带热重载的 uvicorn
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        alembic upgrade head
+        if [ "$${SEED_DEMO}" = "true" ]; then
+          echo "[dev] 导入演示数据…"
+          python -m app.scripts.seed_demo
+        fi
+        exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    # 以 root 跑开发容器：挂载进来的源码属主是宿主用户，
+    # 用非 root 会在 --reload 时因读取权限报错
+    user: root
+    # `required: false` 的理由见 compose.nas.yml 里的同款注释：
+    # .env 被 gitignore，缺失时不该在解析阶段硬失败（要让服务自己报明确原因）
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      # 开发环境必须显式声明，否则会走生产分支（不暴露 /docs、CORS 关闭）
+      ENVIRONMENT: development
+      LOG_LEVEL: DEBUG
+      # 数据库落在卷里，重启容器不丢数据
+      DATABASE_URL: sqlite:////data/workbench.db
+      # 内置调度在开发环境关掉：热重载会反复重启，调度器跟着反复起停很吵
+      SCHEDULER_ENABLED: "false"
+    volumes:
+      # 源码挂载（热重载的前提）。只挂代码目录，不挂 data/
+      - ../backend/app:/app/backend/app
+      - ../backend/alembic:/app/backend/alembic
+      - ../backend/seeds:/app/backend/seeds
+      - dev-data:/data
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4).status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  web:
+    image: node:22-slim
+    container_name: workbench-web-dev
+    working_dir: /app
+    # web 服务其实用不到仓库根的 .env（它只跑 vite，前端变量在 frontend/.env）。
+    # 保留引用是为了让"临时用根 .env 覆盖某个 VITE_* 变量"仍然可行；
+    # 但必须 required: false —— 否则缺 .env 时 `docker compose up` 会硬失败
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      # 容器里后端不是 127.0.0.1 而是服务名 —— vite.config.ts 读这个变量
+      VITE_PROXY_TARGET: http://api:8000
+    volumes:
+      - ../frontend:/app
+      # 匿名卷罩住 node_modules：否则宿主（可能是 Windows/macOS）的
+      # node_modules 会覆盖容器内装好的 Linux 版依赖，vite 直接起不来
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    # vite 的 server.host 已在 vite.config.ts 里置 true（监听 0.0.0.0）
+    command: ["sh", "-c", "npm install && npm run dev"]
+    depends_on:
+      api:
+        condition: service_started
+
+volumes:
+  dev-data:
+    # 本地卷，不是网络共享 —— ADR-002 明确禁止把 SQLite 放到 SMB/NFS 上
+    driver: local

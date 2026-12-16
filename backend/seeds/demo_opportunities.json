@@ -1,0 +1,188 @@
+{
+  "_comment": [
+    "演示用商机（合成数据）。",
+    "",
+    "为什么要有这个文件：M3 看板的列结构恒为全部阶段（V2.3 精简后共 6 列，其中在途 3 列：线索发现/初步接触/需求和报价）；",
+    "若库里一条商机都没有，界面就是 3 个空列 —— 用户会当成「页面坏了」。",
+    "因此演示数据必须能填满多个阶段列，并且**刻意造出四种状态**，",
+    "让看板的每条规则都肉眼可验证：",
+    "  ① 行动超期（next_action_offset_days 为负）→ 卡片红色「超期 N 天」",
+    "  ② 停滞（stage_changed_* 距今 > 90 天）→ 卡片灰色「停滞 N 天」",
+    "  ③ 未填金额（est_amount 省略）→ 统计条提示「N 条未填金额」，列头提示「N 条未填」",
+    "  ④ 本月签约（stage 直接为 sign，且阶段留痕落在本月）→ 「本月已签约」不为 0",
+    "",
+    "日期一律用**相对今天的偏移**或**本月第 N 日**，不用绝对日期：",
+    "  相对偏移（*_offset_days）—— 用于「距今多少天」这类语义（超期、停滞）；",
+    "  本月第 N 日（*_month_day）—— 用于「本月内」这类语义。",
+    "    相对偏移表达不了「本月」：今天是 28 号时 +7 天就跨到下月了，",
+    "    「本月预计签约」会莫名变成 0。故这里显式按本月第 N 日构造，并夹到今天为止",
+    "    （保证不会造出「未来才创建」的留痕）。",
+    "",
+    "est_amount / actual_amount 单位为万元；省略即为「未填」，这是刻意保留的状态之一。",
+    "签约（sign）及之后的商机一律填 actual_amount —— 真实业务里签约必带实际金额。"
+  ],
+  "opportunities": [
+    {
+      "customer_code": "DP0001",
+      "title": "二期厂房生产专线扩容及组网",
+      "stage": "lead",
+      "est_amount": 45,
+      "est_close_offset_days": 96,
+      "next_action": "确认二期厂房投产节奏与产线班组数量",
+      "next_action_offset_days": 5,
+      "created_offset_days": -12,
+      "stage_changed_offset_days": -12
+    },
+    {
+      "customer_code": "DP0002",
+      "title": "联合实验室数据回传带宽升级",
+      "stage": "lead",
+      "next_action": "跟进校企合作课题的预算批复进度",
+      "next_action_offset_days": -6,
+      "created_offset_days": -20,
+      "stage_changed_offset_days": -20
+    },
+    {
+      "customer_code": "DP0003",
+      "title": "生命科学产业园 B 栋网络整体接入",
+      "stage": "contact",
+      "est_amount": 88,
+      "est_close_offset_days": 74,
+      "next_action": "现场勘测 B 栋弱电井并出具初勘报告",
+      "next_action_offset_days": 2,
+      "created_offset_days": -34,
+      "stage_changed_offset_days": -30
+    },
+    {
+      "customer_code": "DP0004",
+      "title": "景区智慧票务与客流分析组网",
+      "stage": "contact",
+      "next_action": "对接景区信息部确认票务系统改造窗口",
+      "created_offset_days": -128,
+      "stage_changed_offset_days": -95
+    },
+    {
+      "customer_code": "DP0005",
+      "title": "无人机测试基地飞控数据专线",
+      "stage": "requirement",
+      "est_amount": 156,
+      "est_close_offset_days": 52,
+      "next_action": "确认飞控平台的上行并发峰值与冗余要求",
+      "next_action_offset_days": -3,
+      "created_offset_days": -40,
+      "stage_changed_offset_days": -8
+    },
+    {
+      "customer_code": "DP0006",
+      "title": "贸易结算系统低时延专线及备份链路",
+      "stage": "requirement",
+      "est_amount": 210,
+      "est_close_month_day": 24,
+      "next_action": "出具主备双链路方案比选与报价",
+      "next_action_offset_days": 7,
+      "created_offset_days": -58,
+      "stage_changed_offset_days": -45
+    },
+    {
+      "customer_code": "DP0007",
+      "title": "院内影像系统网络升级改造",
+      "stage": "requirement",
+      "est_amount": 63,
+      "est_close_offset_days": 63,
+      "next_action": "跟进院方对方案的院内评审结果",
+      "next_action_offset_days": 1,
+      "created_offset_days": -140,
+      "stage_changed_offset_days": -110
+    },
+    {
+      "customer_code": "DP0008",
+      "title": "海工装备维保远程诊断专网",
+      "stage": "requirement",
+      "est_amount": 132,
+      "est_close_month_day": 18,
+      "next_action": "补充远程诊断的等保合规材料",
+      "next_action_offset_days": -12,
+      "created_offset_days": -70,
+      "stage_changed_offset_days": -25
+    },
+    {
+      "customer_code": "DP0009",
+      "title": "智能装备产线工业互联网组网",
+      "stage": "sign",
+      "est_amount": 320,
+      "est_close_month_day": 22,
+      "next_action": "与法务确认合同条款中的验收标准表述",
+      "next_action_offset_days": 0,
+      "created_offset_days": -95,
+      "stage_changed_offset_days": -15
+    },
+    {
+      "customer_code": "DP0010",
+      "title": "文创园区公共区域无线覆盖",
+      "stage": "sign",
+      "est_amount": 175,
+      "est_close_offset_days": 88,
+      "next_action": "确认园区分期施工的进场时间",
+      "next_action_offset_days": 4,
+      "created_offset_days": -104,
+      "stage_changed_offset_days": -60
+    },
+    {
+      "customer_code": "DP0011",
+      "title": "动力电池测试中心云网融合项目",
+      "stage": "sign",
+      "est_amount": 260,
+      "actual_amount": 248,
+      "next_action": "协调实施资源，确认进场排期",
+      "next_action_offset_days": 9,
+      "created_offset_days": -88,
+      "stage_changed_month_day": 5
+    },
+    {
+      "customer_code": "DP0012",
+      "title": "医药研究院科研算力网络接入",
+      "stage": "sign",
+      "est_amount": 95,
+      "actual_amount": 95,
+      "next_action": "开通科研专线并交付账号",
+      "next_action_offset_days": 12,
+      "created_offset_days": -76,
+      "stage_changed_month_day": 9
+    },
+    {
+      "customer_code": "DP0013",
+      "title": "海洋牧场环境监测物联网覆盖",
+      "stage": "implement",
+      "est_amount": 140,
+      "actual_amount": 140,
+      "next_action": "完成三处监测点的设备安装与联调",
+      "next_action_offset_days": 6,
+      "created_offset_days": -120,
+      "stage_changed_offset_days": -40
+    },
+    {
+      "customer_code": "DP0014",
+      "title": "通用航空服务站通信保障项目",
+      "stage": "implement",
+      "est_amount": 78,
+      "actual_amount": 82,
+      "created_offset_days": -210,
+      "stage_changed_offset_days": -70
+    },
+    {
+      "customer_code": "DP0015",
+      "title": "跨境电商客服中心呼叫专线",
+      "stage": "lost",
+      "est_amount": 55,
+      "created_offset_days": -150,
+      "stage_changed_offset_days": -55
+    },
+    {
+      "customer_code": "DP0016",
+      "title": "酒店集团客房网络整体改造",
+      "stage": "lost",
+      "created_offset_days": -190,
+      "stage_changed_offset_days": -100
+    }
+  ]
+}

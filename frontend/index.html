@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#185fa5" />
+    <title>政企客户经营工作台</title>
+    <script>
+      // 首屏兜底：当入口脚本无法执行时，给用户一个可读的提示，而不是白屏。
+      //
+      // 为什么用「捕获阶段」的 error 监听：
+      //   <script type="module"> 的**解析失败**（例如旧版 WebKit 不认识 class
+      //   静态块而抛 SyntaxError）会以一个「不冒泡」的 error 事件派发到 script
+      //   元素上。普通（冒泡阶段）监听收不到它，但 window 在捕获阶段能截获，
+      //   因此必须传第三个参数 true。运行时错误（ErrorEvent）同样会被这里接住。
+      //   —— 这是「解析失败也能触发」的关键写法。
+      //
+      // 只在 #root 仍为空时才替换内容：这样 favicon/图片等资源加载失败不会误报，
+      // 且应用一旦成功渲染（root 已有子节点），此后的错误也不会清掉页面。
+      (function () {
+        function showFallback() {
+          var root = document.getElementById("root");
+          if (!root || root.childElementCount > 0) return;
+          root.innerHTML =
+            '<div style="max-width:32rem;margin:15vh auto;padding:1.5rem;' +
+            'font-family:system-ui,-apple-system,sans-serif;line-height:1.7;' +
+            'color:#334155;text-align:center;">' +
+            '<h1 style="font-size:1.125rem;font-weight:600;color:#0f172a;' +
+            'margin:0 0 0.75rem;">页面无法启动</h1>' +
+            "<p style=\"margin:0;\">你的浏览器版本过低，页面所需的特性无法运行。" +
+            "请升级系统到较新版本后重试；如仍无法打开，请联系管理员。</p>" +
+            "</div>";
+        }
+
+        window.addEventListener(
+          "error",
+          function (event) {
+            var target = event && event.target;
+            var isScriptFailure = target && target.tagName === "SCRIPT";
+            var isRuntimeError =
+              typeof ErrorEvent !== "undefined" && event instanceof ErrorEvent;
+            if (isScriptFailure || isRuntimeError) showFallback();
+          },
+          true,
+        );
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <div
+        style="max-width: 32rem; margin: 15vh auto; padding: 1.5rem; font-family: system-ui, -apple-system, sans-serif; line-height: 1.7; color: #334155; text-align: center"
+      >
+        <h1 style="font-size: 1.125rem; font-weight: 600; color: #0f172a; margin: 0 0 0.75rem">
+          需要启用 JavaScript
+        </h1>
+        <p style="margin: 0">
+          本工作台依赖 JavaScript 运行。请在浏览器设置中开启 JavaScript 后重新打开本页。
+        </p>
+      </div>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

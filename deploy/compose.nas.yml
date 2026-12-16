@@ -1,0 +1,122 @@
+# ============================================================
+# NAS 生产编排（ADR-002 的部署形态）
+#
+# 形态：**单容器、单端口**。FastAPI 同端口提供 /api/* 与前端页面，
+# 内置 APScheduler 承担准点任务（提醒扫描）——工作台自给自足，不依赖 PC 上的 Agent。
+#
+# 用法（在仓库根目录执行）：
+#     docker compose --env-file .env -f deploy/compose.nas.yml up -d --build
+#
+# 起来后访问 http://<NAS 局域网 IP>:8000
+#
+# ⚠️ **必须带 `--env-file .env`**（已实测踩过）：compose 给 `${...}` 做插值时
+#    **默认不读仓库根 `.env`** —— 带 `-f deploy/compose.nas.yml` 时项目目录是
+#    `deploy/`，它只去找 `deploy/.env`，找不到就**静默**用默认值。于是
+#    `${BACKUP_HOST_DIR:-./backups}` 会回落成 `./backups`（即 `deploy/backups`），
+#    备份落到意料之外的目录；若该目录由 Docker 以 root 创建，容器（uid 10001）
+#    写不进 → **备份静默失败**（实测报 Permission denied）。显式 `--env-file .env`
+#    后才会按 `.env` 里的值插值。`HOST_PORT` / `PIP_INDEX_URL` 等宿主侧
+#    变量同理。
+#
+#    注意区分：下面 services 里的 `env_file:` 段是**把变量注入容器进程**用的，
+#    与这里的宿主侧 `${...}` 插值**无关** —— 它救不了 `BACKUP_HOST_DIR` /
+#    `HOST_PORT` 这类需要在 compose **解析阶段**就确定的宿主侧变量。
+#
+# ⚠️ 数据卷必须是 NAS 上的**本地**卷。ADR-002 明确禁止把 SQLite 放到
+#    SMB/NFS 共享上：SQLite 在 CIFS 上的锁语义不可靠，会静默损坏数据库。
+#    若 NAS 上要把数据放在某个共享目录以便备份，请确认该目录是本地文件系统，
+#    然后再用下面的 bind mount 覆盖 named volume。
+#
+# ⚠️ 备份另有一处**卷外** bind mount（`BACKUP_HOST_DIR` → `/backups`）。
+#    它保证卷损坏时备份还在；配置前提与权限要求见 services.workbench.volumes 注释。
+# ============================================================
+
+name: workbench
+
+services:
+  workbench:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        # 国内网络下构建加速；不需要就留空
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-}
+        # 前端展示名（页面标题 / 品牌区 / 侧栏 / 登录页）。留空 = 通用默认名。
+        # 仅影响前端，不影响后端
+        VITE_APP_NAME: ${VITE_APP_NAME:-}
+    image: workbench:${IMAGE_TAG:-latest}
+    container_name: workbench
+    # 开机自启 + 崩溃自动拉起。工作台要 7×24 在线（ADR-002）
+    restart: unless-stopped
+    init: true
+    # ⚠️ `required: false` 是刻意的：`.env` 被 .gitignore 排除，新 clone 的仓库里
+    #    一定不存在。若写成字符串形式（隐式 required: true），`docker compose up`
+    #    会在**解析阶段**硬失败，而报错只说"找不到文件"，不会告诉你要先
+    #    `cp .env.example .env`。改成容忍缺失后，服务照常起来，
+    #    由 `app/config.py` 的启动自检给出明确提示（"AUTH_PASSWORD_HASH 未配置，
+    #    拒绝启动" + 生成命令），排查路径清楚得多。
+    #    （需要 Docker Compose v2.24+ 才支持 `required` 字段。）
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      # 生产分支：不暴露 /docs 与 /openapi.json，CORS 关闭（同源部署不需要）
+      ENVIRONMENT: production
+      LOG_LEVEL: INFO
+      # 生产由内置调度承担每日提醒扫描
+      SCHEDULER_ENABLED: "true"
+      # 绝对路径（4 个斜杠）指向挂载的卷
+      DATABASE_URL: sqlite:////data/workbench.db
+      # 备份**落在卷外**：指向下面 volumes 里挂进来的宿主目录。
+      # 不设这项时后端默认备份到库同目录（/data/backups）—— 那就又回到"数据与备份同卷"
+      # 的老问题（卷坏 = 数据和备份一起没），所以生产必须显式设为卷外的 /backups。
+      BACKUP_DIR: /backups
+      TZ: Asia/Shanghai
+      # 首次部署想直接看到演示数据就设 true，之后再改回 false。
+      # 导入是幂等的，重复执行不会产生重复数据
+      SEED_DEMO: ${SEED_DEMO:-false}
+    volumes:
+      # SQLite 数据文件（含 WAL）。改 bind mount 前请先读本文件顶部的警告
+      - workbench-data:/data
+      # 备份的「卷外」落地目录 —— 本编排里唯一让备份**离开数据卷**的机制。
+      #
+      # 为什么必须卷外：备份与数据库同在 `workbench-data` 卷里时，卷损坏 / 卷被删
+      # （`down -v`）/ 误清空会把**数据和备份一起**带走，等于没有备份。
+      # 要「卷坏仍有备份」，备份必须落在数据卷之外：这里把宿主目录挂到容器内
+      # `/backups`，再由上面的 `BACKUP_DIR: /backups` 让每日自动备份直接落到卷外。
+      #
+      # 路径：`BACKUP_HOST_DIR` 留空时用 `./backups`，相对**本 compose 文件所在目录**
+      # （即 `deploy/backups`，已被 .gitignore 排除）。生产建议在 `.env` 里指向 NAS 上
+      # 的另一块盘 / 另一共享 / 同步目录（绝对路径亦可），例如
+      # `BACKUP_HOST_DIR=/volume1/workbench-backups`。
+      #
+      # ⚠️ 权限前提（部署前必须做，compose 不会替你做对）：
+      #    宿主目录若不存在，Docker 会以 **root** 创建它；而容器以 uid **10001** 运行，
+      #    写入会被拒 → 每日备份静默失败（要等到恢复时才发现）。部署前先在宿主机执行：
+      #        mkdir -p <BACKUP_HOST_DIR> && chown 10001:10001 <BACKUP_HOST_DIR>
+      #    entrypoint.sh 启动时会检查该目录、不可写则打印醒目告警，但**不会**因此阻止启动。
+      #
+      # ⚠️ 该目录只存备份文件，**不要**把活动 SQLite 放这里走共享盘（ADR-002）。
+      - ${BACKUP_HOST_DIR:-./backups}:/backups
+      # 可选：把每日推送产物挂进来做留存（M4 采集状态条会读这个目录）
+      # - ./runtime/reports:/app/backend/data/reports
+    ports:
+      # 只监听局域网网段可按需收紧，例如 "192.168.1.10:8000:8000"
+      - "${HOST_PORT:-8000}:8000"
+    # 日志滚动，避免长期运行把 NAS 磁盘写满
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  workbench-data:
+    # 本地卷。NAS 上通常是磁盘阵列上的本地文件系统，符合 ADR-002 要求
+    driver: local

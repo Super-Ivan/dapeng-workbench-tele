@@ -1,0 +1,131 @@
+{
+  "_comment": [
+    "积分维度定义（9 个子项）—— **种子驱动、界面只读**（m5-score §2.1）。",
+    "",
+    "为什么要有这张表而不是把 9 个维度写进代码：",
+    "换片区时维度集合、权重、周界规则、取数系统都可能不同。把它们变成数据后，",
+    "开源部署方只需替换本文件即可，不必改任何代码（与 region/projects.seed.json 同一思路）。",
+    "",
+    "⚠️ 三条**业务事实**（不是笔误，改动前务必读 m5-score §2.1/§2.3）：",
+    "  ① 周界非自然周。period_rule=standard 为「上周五 ~ 本周四」；",
+    "     period_rule=n_standard 为「上周四 ~ 本周三」，比标准**早一天**。",
+    "     N标品三项用 n_standard，是因为这两类数据在 CDAP/DATADIY 的出数时间晚一天。",
+    "  ② 双基发展积分（shuangji）是**唯一**取自 CDAP 的子项，口径为「按划小」；",
+    "     其余 8 项取自 DATADIY，口径为「按揽装」。**口径不同不可混算**。",
+    "  ③ 双线发展积分（shuangxian）的周完成量 = 新增 + 存量提值 + **存量降值**，",
+    "     是**净值，可为负**（示例值：-41.8）—— 见 extra_note 字段。",
+    "",
+    "权重合计 = 15+20+5+15+10+20+5+5+5 = 100（初始默认值，可在界面按周覆盖）。",
+    "一级分类权重：政企高套 15 / 一根线 50 / 一张网 20 / N标品 15 = 100。"
+  ],
+  "metrics": [
+    {
+      "category": "政企高套",
+      "sub_category": "增存高套",
+      "metric_key": "gaotao",
+      "default_weight": 15,
+      "period_rule": "standard",
+      "data_source": "DATADIY",
+      "caliber": "lanzhuang",
+      "sort_order": 10
+    },
+    {
+      "category": "一根线",
+      "sub_category": "双线发展积分",
+      "metric_key": "shuangxian",
+      "default_weight": 20,
+      "period_rule": "standard",
+      "data_source": "DATADIY",
+      "caliber": "lanzhuang",
+      "sort_order": 20
+    },
+    {
+      "category": "一根线",
+      "sub_category": "极速专线",
+      "metric_key": "jisuzhuanxian",
+      "default_weight": 5,
+      "period_rule": "standard",
+      "data_source": "DATADIY",
+      "caliber": "lanzhuang",
+      "sort_order": 30
+    },
+    {
+      "category": "一根线",
+      "sub_category": "双基发展积分",
+      "metric_key": "shuangji",
+      "default_weight": 15,
+      "period_rule": "standard",
+      "data_source": "CDAP",
+      "caliber": "huaxiao",
+      "sort_order": 40
+    },
+    {
+      "category": "一根线",
+      "sub_category": "商企分享",
+      "metric_key": "shangqifenxiang",
+      "default_weight": 10,
+      "period_rule": "standard",
+      "data_source": "DATADIY",
+      "caliber": "lanzhuang",
+      "sort_order": 50
+    },
+    {
+      "category": "一张网",
+      "sub_category": "政企全光组网",
+      "metric_key": "quanguang",
+      "default_weight": 20,
+      "period_rule": "standard",
+      "data_source": "DATADIY",
+      "caliber": "lanzhuang",
+      "sort_order": 60
+    },
+    {
+      "category": "N标品",
+      "sub_category": "云标品积分",
+      "metric_key": "yunbiaopin",
+      "default_weight": 5,
+      "period_rule": "n_standard",
+      "data_source": "DATADIY",
+      "caliber": "lanzhuang",
+      "sort_order": 70
+    },
+    {
+      "category": "N标品",
+      "sub_category": "视联网",
+      "metric_key": "shilianwang",
+      "default_weight": 5,
+      "period_rule": "n_standard",
+      "data_source": "DATADIY",
+      "caliber": "lanzhuang",
+      "sort_order": 80
+    },
+    {
+      "category": "N标品",
+      "sub_category": "安全大脑",
+      "metric_key": "anquandanao",
+      "default_weight": 5,
+      "period_rule": "n_standard",
+      "data_source": "DATADIY",
+      "caliber": "lanzhuang",
+      "sort_order": 90
+    }
+  ],
+  "default_targets": {
+    "_comment": [
+      "全局默认目标值（week_label 为空的行）。仅作演示起点 —— 真实部署应改为本团队的真实目标。",
+      "这两项刻意留空（null）以演示两种真实场景，不要在演示中被『补全』：",
+      "  · jisuzhuanxian 目标值为 0 → 录入页会标注「目标值未设置」且该行得 0（验收 13）",
+      "  · shuangji 目标值为 0 → 同上，且它正是取 CDAP 的那一项（验收 17）",
+      "其余子项给一个便于演示的整数目标值。"
+    ],
+    "gaotao": 12,
+    "shuangxian": 100,
+    "jisuzhuanxian": null,
+    "shuangji": null,
+    "shangqifenxiang": 8,
+    "quanguang": 15,
+    "yunbiaopin": 10,
+    "shilianwang": 6,
+    "anquandanao": 6
+  }
+}

@@ -1,0 +1,19 @@
+# 统一换行符，避免 Windows / Linux / NAS 之间来回改动产生噪音
+* text=auto eol=lf
+
+# Shell 脚本显式锁定 LF：CRLF 的脚本在 Linux 容器里会以
+# "exec format error" 或 "not found" 的形式失败，报错信息完全不指向真正原因。
+# 上面的全局规则已覆盖，这里再写一遍是为了让这个硬失败点显式可查。
+*.sh text eol=lf
+
+# 二进制文件不做换行符转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.xlsx binary
+*.xls binary
+*.db binary
+*.woff binary
+*.woff2 binary

@@ -1,0 +1,47 @@
+{
+  "_comment": "板块初始值（公共定义 §4），与 7 个 A~G 板块一一对应。synthetic data —— 本目录只放合成数据，真实客户数据绝不入库。",
+  "sectors": [
+    {
+      "name": "能源与能源贸易",
+      "description": "传统能源、新能源、能源贸易与供应链",
+      "color": "#f59e0b",
+      "sort_order": 10
+    },
+    {
+      "name": "大健康·生物医药",
+      "description": "生物医药、医疗器械、健康服务",
+      "color": "#10b981",
+      "sort_order": 20
+    },
+    {
+      "name": "文旅升级",
+      "description": "旅游景区、酒店民宿、文化创意",
+      "color": "#8b5cf6",
+      "sort_order": 30
+    },
+    {
+      "name": "海洋经济",
+      "description": "海洋渔业、海工装备、海洋生物",
+      "color": "#0ea5e9",
+      "sort_order": 40
+    },
+    {
+      "name": "区重点引进",
+      "description": "区级重点招商引资项目",
+      "color": "#ef4444",
+      "sort_order": 50
+    },
+    {
+      "name": "低空经济",
+      "description": "无人机、通航服务、低空基础设施",
+      "color": "#6366f1",
+      "sort_order": 60
+    },
+    {
+      "name": "政务与公共服务",
+      "description": "政府部门、事业单位、公共服务机构（不含一般制造业）",
+      "color": "#64748b",
+      "sort_order": 70
+    }
+  ]
+}

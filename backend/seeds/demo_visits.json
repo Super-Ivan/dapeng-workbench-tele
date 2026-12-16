@@ -1,0 +1,593 @@
+{
+  "_comment": [
+    "演示用走访与跟进事项（合成数据）。",
+    "日期一律用**相对今天的天数偏移**（visit_date_offset_days / due_offset_days），不用绝对日期 —— ",
+    "绝对日期写死会让演示数据迅速过期：过一阵子再打开，首页三档提醒全空、客户全都「长期未联系」，",
+    "看起来像系统坏了。相对偏移保证任何时候 clone 下来一键导入都得到一份「刚发生」的数据。",
+    "due_offset_days 允许为负（超期场景）—— 这是刻意的：接口层禁止创建过去的截止日期，",
+    "但真实数据里超期事项大量存在，种子必须能造出这种状态。"
+  ],
+  "visits": [
+    {
+      "customer_code": "DP0001",
+      "visit_date_offset_days": -8,
+      "our_participants": ["张三", "李四"],
+      "their_participants": ["李建国", "行政部主管"],
+      "summary": "对方介绍了二期厂房的投产节奏，预计明年一季度开线；现有宽带在产线上传 MES 数据时偶有卡顿，希望先做一次现场勘测再定方案。",
+      "key_conclusions": "一期产线保留现有宽带，二期新增一条 500M 专线；先出勘测报告。",
+      "owner_manager_name": "张三",
+      "follow_ups": [
+        {
+          "content": "完成二期厂房现场勘测并出具网络方案",
+          "due_offset_days": 3,
+          "priority": "high",
+          "status": "pending"
+        },
+        {
+          "content": "确认对方 MES 系统的并发上传峰值",
+          "due_offset_days": -2,
+          "priority": "medium",
+          "status": "in_progress",
+          "status_note": "已发出需求确认邮件，等待对方技术回复"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0002",
+      "visit_date_offset_days": -42,
+      "our_participants": ["赵六"],
+      "their_participants": ["曾美玲"],
+      "summary": "联合实验室去年完成设备升级，数据回传量增长明显。对方提到与高校的合作课题需要更稳定的上行带宽，但目前预算尚未批复。",
+      "key_conclusions": "等对方十月份预算批复后再推进，期间保持每两周一次电话沟通。",
+      "owner_manager_name": "赵六",
+      "follow_ups": [
+        {
+          "content": "电话回访确认预算批复进展",
+          "due_offset_days": -5,
+          "priority": "high",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0003",
+      "visit_date_offset_days": -35,
+      "our_participants": ["李四", "孙八"],
+      "their_participants": ["王振华", "IT 负责人"],
+      "summary": "对方是区重点引进项目的配套企业，园区要求所有企业接入统一的安防与能耗平台，需要我方配合完成网络割接，时间窗口在月底。",
+      "key_conclusions": "月底前完成割接，园区侧由对方协调。",
+      "owner_manager_name": "李四",
+      "follow_ups": [
+        {
+          "content": "与园区确认割接时间窗口并报备",
+          "due_offset_days": 0,
+          "priority": "high",
+          "status": "pending"
+        },
+        {
+          "content": "准备割接回退方案",
+          "due_offset_days": 6,
+          "priority": "medium",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0004",
+      "visit_date_offset_days": -15,
+      "our_participants": ["王五"],
+      "their_participants": ["刘思远"],
+      "summary": "景区旺季客流回升，票务系统在节假日出现排队延迟。对方希望评估是否把票务系统迁移到云上，但担心迁移期影响售票。",
+      "key_conclusions": "先出一个淡季迁移方案，避开节假日窗口。",
+      "owner_manager_name": "王五",
+      "follow_ups": [
+        {
+          "content": "输出淡季迁移方案与时间表",
+          "due_offset_days": 1,
+          "priority": "high",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0005",
+      "visit_date_offset_days": -55,
+      "our_participants": ["钱七"],
+      "their_participants": ["赵子航"],
+      "summary": "对方自建飞控平台，测试基地每天产生大量试飞日志需要回传。上一次沟通时对方表示会在内部走一次设备采购流程，之后一直没有消息。",
+      "key_conclusions": "采购流程卡在对方内部，需要重新建立联系确认。",
+      "owner_manager_name": "钱七",
+      "follow_ups": [
+        {
+          "content": "重新联系赵总确认设备采购流程状态",
+          "due_offset_days": -8,
+          "priority": "high",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0006",
+      "visit_date_offset_days": -3,
+      "our_participants": ["张三"],
+      "their_participants": ["孙丽娟"],
+      "summary": "贸易结算系统对时延很敏感，对方提出希望把结算专线从 100M 升到 200M，并增加一条备份链路。已现场确认机房还有空闲端口。",
+      "key_conclusions": "本月内提交升速与备份链路报价。",
+      "owner_manager_name": "张三",
+      "follow_ups": [
+        {
+          "content": "提交升速与备份链路报价单",
+          "due_offset_days": 2,
+          "priority": "high",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0007",
+      "visit_date_offset_days": -20,
+      "our_participants": ["孙八"],
+      "their_participants": ["陈国辉"],
+      "summary": "对方关注院内影像系统的传输效率，目前用的是普通宽带。介绍了专线与云专线的差别，对方表示会向院方管理层汇报后再决定。",
+      "key_conclusions": "等待对方管理层决策。",
+      "owner_manager_name": "孙八"
+    },
+    {
+      "customer_code": "DP0008",
+      "visit_date_offset_days": -95,
+      "our_participants": ["赵六"],
+      "their_participants": ["何俊杰"],
+      "summary": "海工装备维保业务需要在海上作业点与陆地之间传输图纸和检测数据，对方此前用过卫星链路，成本很高，愿意评估其他方案。",
+      "key_conclusions": "先了解对方海上作业点的具体位置与频次。",
+      "owner_manager_name": "赵六"
+    },
+    {
+      "customer_code": "DP0009",
+      "visit_date_offset_days": -12,
+      "our_participants": ["李四"],
+      "their_participants": ["马晓东"],
+      "summary": "新厂区弱电还在施工阶段，对方希望我方提前介入布线规划，避免后期返工。已取得厂区平面图，需要与施工方对接机房位置。",
+      "key_conclusions": "本周内与施工方对接一次，确认机房与弱电井位置。",
+      "owner_manager_name": "李四",
+      "follow_ups": [
+        {
+          "content": "与施工方对接机房与弱电井位置",
+          "due_offset_days": 4,
+          "priority": "medium",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0010",
+      "visit_date_offset_days": -110,
+      "our_participants": ["王五"],
+      "their_participants": ["杨若彤"],
+      "summary": "民宿集群的住客普遍反映网络体验一般，对方有意统一升级但担心旺季施工影响入住。建议淡季分片区改造。",
+      "key_conclusions": "淡季后重新沟通改造方案。",
+      "owner_manager_name": "王五"
+    },
+    {
+      "customer_code": "DP0011",
+      "visit_date_offset_days": -30,
+      "our_participants": ["钱七"],
+      "their_participants": ["冯立明"],
+      "summary": "储能产线二期在建，对方提出产线设备需要接入统一的设备管理平台，希望我方提供工业专线方案与现场技术支持。",
+      "key_conclusions": "本周内给出工业专线初步方案。",
+      "owner_manager_name": "钱七",
+      "follow_ups": [
+        {
+          "content": "出具工业专线初步技术方案",
+          "due_offset_days": -1,
+          "priority": "medium",
+          "status": "in_progress",
+          "status_note": "方案初稿已完成，待技术组内部评审"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0012",
+      "visit_date_offset_days": -18,
+      "our_participants": ["孙八"],
+      "their_participants": ["许雅琴"],
+      "summary": "研究院有三个园区需要互联，目前在用 VPN 效果不理想。介绍了云专线组网方案，对方对价格比较敏感，希望有分阶段实施的选项。",
+      "key_conclusions": "下一轮给出分阶段实施的报价梯度。",
+      "owner_manager_name": "孙八"
+    },
+    {
+      "customer_code": "DP0013",
+      "visit_date_offset_days": -150,
+      "our_participants": ["赵六"],
+      "their_participants": ["邓伟强"],
+      "summary": "深远海养殖平台位置偏远，通信主要靠卫星，成本高且带宽有限。对方对近海养殖区的岸基覆盖方案有兴趣，但项目还在立项阶段。",
+      "key_conclusions": "项目立项后再跟。",
+      "owner_manager_name": "赵六"
+    },
+    {
+      "customer_code": "DP0014",
+      "visit_date_offset_days": -22,
+      "our_participants": ["张三"],
+      "their_participants": ["曹静怡"],
+      "summary": "直升机观光业务需要实时回传机载视频，对上行带宽要求高。对方希望先做一次小范围测试，验证现有网络能否满足。",
+      "key_conclusions": "安排一次机载视频回传测试。",
+      "owner_manager_name": "张三",
+      "follow_ups": [
+        {
+          "content": "协调技术组安排机载视频回传测试",
+          "due_offset_days": 5,
+          "priority": "high",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0015",
+      "visit_date_offset_days": -40,
+      "our_participants": ["李四"],
+      "their_participants": ["彭浩然"],
+      "summary": "保税仓需要与海关系统对接，对链路稳定性要求很高。对方提到目前有过一次夜间断链导致通关延迟，希望增加冗余链路。",
+      "key_conclusions": "提出双链路冗余方案。",
+      "owner_manager_name": "李四",
+      "follow_ups": [
+        {
+          "content": "提交双链路冗余方案与报价",
+          "due_offset_days": -4,
+          "priority": "high",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0016",
+      "visit_date_offset_days": -25,
+      "our_participants": ["王五"],
+      "their_participants": ["苏婉清"],
+      "summary": "度假酒店客房网络改造正在进行，对方希望提升无边泳池区域的无线覆盖，此前住客投诉较多。已现场勘查，需要补充两个 AP 点位。",
+      "key_conclusions": "补充泳池区 AP 点位，纳入本轮改造。",
+      "owner_manager_name": "王五",
+      "follow_ups": [
+        {
+          "content": "提交泳池区 AP 补充点位施工单",
+          "due_offset_days": 1,
+          "priority": "medium",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0017",
+      "visit_date_offset_days": -65,
+      "our_participants": ["钱七"],
+      "their_participants": ["卢建华"],
+      "summary": "配网施工队需要在多个作业点之间共享图纸，目前靠微信群传文件，效率低。对方认可移动办公方案的价值，但需要走公司采购流程。",
+      "key_conclusions": "等待对方采购流程。",
+      "owner_manager_name": "钱七"
+    },
+    {
+      "customer_code": "DP0018",
+      "visit_date_offset_days": -14,
+      "our_participants": ["孙八"],
+      "their_participants": ["袁诗涵"],
+      "summary": "社区健康服务点位置分散，需要统一的健康档案系统终端接入。对方对资费敏感，建议先做一个服务点的试点。",
+      "key_conclusions": "先做一个服务点试点。",
+      "owner_manager_name": "孙八",
+      "follow_ups": [
+        {
+          "content": "选定试点服务点并给出接入方案",
+          "due_offset_days": 7,
+          "priority": "low",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0019",
+      "visit_date_offset_days": -120,
+      "our_participants": ["赵六"],
+      "their_participants": ["高志远"],
+      "summary": "养殖水质监测设备需要在海上持续回传数据，对方之前用的是民用 4G 模组，信号不稳。介绍了近海覆盖优化方案。",
+      "key_conclusions": "待对方评估后联系。",
+      "owner_manager_name": "赵六"
+    },
+    {
+      "customer_code": "DP0020",
+      "visit_date_offset_days": -9,
+      "our_participants": ["张三"],
+      "their_participants": ["谢婉婷"],
+      "summary": "巡检服务外包业务需要在客户现场实时上传巡检影像，对方反馈部分偏远点位上传很慢。已收集到几个典型点位，需要做覆盖核查。",
+      "key_conclusions": "对典型点位做一次信号覆盖核查。",
+      "owner_manager_name": "张三",
+      "follow_ups": [
+        {
+          "content": "完成典型点位信号覆盖核查",
+          "due_offset_days": -6,
+          "priority": "medium",
+          "status": "completed",
+          "status_note": "已完成 5 个点位的核查，2 个点位需要补点"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0021",
+      "visit_date_offset_days": -19,
+      "our_participants": ["李四"],
+      "their_participants": ["蒋子墨"],
+      "summary": "车路协同试点需要沿路段部署边缘计算节点，对传输时延要求严格。对方希望我方参与方案联合设计，并给出网络侧的可行性意见。",
+      "key_conclusions": "参与联合方案设计，本周内给网络侧意见。",
+      "owner_manager_name": "李四",
+      "follow_ups": [
+        {
+          "content": "输出车路协同网络侧可行性意见",
+          "due_offset_days": 0,
+          "priority": "high",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0022",
+      "visit_date_offset_days": -180,
+      "our_participants": ["王五"],
+      "their_participants": ["崔雨桐"],
+      "summary": "景区接驳车队调度系统用的是对讲机加纸质排班，对方有意做数字化调度，但今年预算已经排满，计划明年再考虑。",
+      "key_conclusions": "明年预算周期再跟。",
+      "owner_manager_name": "王五"
+    },
+    {
+      "customer_code": "DP0023",
+      "visit_date_offset_days": -70,
+      "our_participants": ["钱七"],
+      "their_participants": ["石立刚"],
+      "summary": "管网监控与抄表系统需要覆盖大量分散的调压站，对方希望用无线方式回传数据以降低布线成本。已提供初步技术方案，对方内部仍在评估。",
+      "key_conclusions": "等待对方内部评估结果。",
+      "owner_manager_name": "钱七",
+      "follow_ups": [
+        {
+          "content": "跟进管网监控方案评估结果",
+          "due_offset_days": -12,
+          "priority": "high",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0024",
+      "visit_date_offset_days": -6,
+      "our_participants": ["孙八"],
+      "their_participants": ["金雨欣"],
+      "summary": "实验室数据回传量增长很快，对方提出希望把测序数据传输链路单独拉一条，避免与办公网络互相影响。已确认机房有空余端口。",
+      "key_conclusions": "本周内提交独立链路的方案与报价。",
+      "owner_manager_name": "孙八",
+      "follow_ups": [
+        {
+          "content": "提交测序数据独立链路方案",
+          "due_offset_days": 2,
+          "priority": "medium",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0025",
+      "visit_date_offset_days": -88,
+      "our_participants": ["赵六"],
+      "their_participants": ["孙泽宇"],
+      "summary": "游艇会会员管理系统部署在会所本地，对方希望改成云端以方便会员异地访问，但担心数据迁移风险。",
+      "key_conclusions": "先做一次数据迁移风险评估。",
+      "owner_manager_name": "赵六"
+    },
+    {
+      "customer_code": "DP0026",
+      "visit_date_offset_days": -11,
+      "our_participants": ["张三"],
+      "their_participants": ["白晓琳"],
+      "summary": "eVTOL 研发测试需要大量试飞数据回传，对方希望在生产基地与测试场之间建立专用链路。已提交初步需求，等待对方细化参数。",
+      "key_conclusions": "等待对方细化带宽与并发参数。",
+      "owner_manager_name": "张三",
+      "follow_ups": [
+        {
+          "content": "催办试飞数据回传需求参数",
+          "due_offset_days": -3,
+          "priority": "medium",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0027",
+      "visit_date_offset_days": -16,
+      "our_participants": ["李四"],
+      "their_participants": ["徐海涛"],
+      "summary": "中央厨房与冷链追溯系统需要把各门店的温控数据实时汇总，对方目前用公网卡，稳定性不足。建议用专网卡替代。",
+      "key_conclusions": "试点替换 10 个门店的公网卡。",
+      "owner_manager_name": "李四",
+      "follow_ups": [
+        {
+          "content": "提交专网卡试点替换方案",
+          "due_offset_days": 8,
+          "priority": "low",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0028",
+      "visit_date_offset_days": -7,
+      "our_participants": ["王五"],
+      "their_participants": ["罗雅静"],
+      "summary": "20 余家民宿统一运营，对方希望住客在任何一家都能自动漫游上网，目前各家用的是独立宽带，体验不统一。已收集到民宿清单。",
+      "key_conclusions": "出一份统一漫游认证的方案。",
+      "owner_manager_name": "王五",
+      "follow_ups": [
+        {
+          "content": "输出民宿统一漫游认证方案",
+          "due_offset_days": 1,
+          "priority": "medium",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0029",
+      "visit_date_offset_days": -130,
+      "our_participants": ["钱七"],
+      "their_participants": ["唐立坤"],
+      "summary": "碳核算平台需要对接用能单位的多类数据源，对方希望我方提供数据采集通道支持。项目目前处于方案论证阶段。",
+      "key_conclusions": "方案论证后再推进。",
+      "owner_manager_name": "钱七"
+    },
+    {
+      "customer_code": "DP0030",
+      "visit_date_offset_days": -23,
+      "our_participants": ["孙八"],
+      "their_participants": ["冯晨曦"],
+      "summary": "影像系统上云需要较大的上行带宽，对方担心高峰期排队。已说明云专线的带宽保障机制，对方表示需要与设备厂商确认后再定。",
+      "key_conclusions": "等对方与设备厂商确认结果。",
+      "owner_manager_name": "孙八"
+    },
+    {
+      "customer_code": "DP0033",
+      "visit_date_offset_days": -13,
+      "our_participants": ["李四"],
+      "their_participants": ["顾伟东"],
+      "summary": "仓储调度系统上线后对网络稳定性要求提高，对方反映高峰期偶有卡顿。已安排一次链路质量测试，需要输出报告。",
+      "key_conclusions": "本周内输出链路质量测试报告。",
+      "owner_manager_name": "李四",
+      "follow_ups": [
+        {
+          "content": "输出仓储链路质量测试报告",
+          "due_offset_days": -2,
+          "priority": "medium",
+          "status": "in_progress",
+          "status_note": "测试已完成，报告整理中"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0035",
+      "visit_date_offset_days": -5,
+      "our_participants": ["钱七"],
+      "their_participants": ["褚建国"],
+      "summary": "分布式光伏运维需要把各站点的发电数据汇总到监控平台，对方希望降低现有专线成本。已收集到 12 个站点的资费情况。",
+      "key_conclusions": "出成本优化方案。",
+      "owner_manager_name": "钱七",
+      "follow_ups": [
+        {
+          "content": "出具光伏站点资费优化方案",
+          "due_offset_days": 9,
+          "priority": "low",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0037",
+      "visit_date_offset_days": -100,
+      "our_participants": ["赵六"],
+      "their_participants": ["沈梦琪"],
+      "summary": "远洋渔业船岸通信目前依赖卫星，成本高。对方希望近海作业时能切换到岸基网络，需要评估覆盖范围。",
+      "key_conclusions": "评估近海覆盖范围后再谈。",
+      "owner_manager_name": "赵六"
+    },
+    {
+      "customer_code": "DP0038",
+      "visit_date_offset_days": -10,
+      "our_participants": ["张三"],
+      "their_participants": ["韩宇航"],
+      "summary": "末端配送试点需要在多个社区部署起降点，对方希望起降点的通信与监控方案能一并考虑。已确定第一期的三个起降点。",
+      "key_conclusions": "给出三个起降点的通信与监控方案。",
+      "owner_manager_name": "张三",
+      "follow_ups": [
+        {
+          "content": "输出三个起降点通信监控方案",
+          "due_offset_days": 0,
+          "priority": "medium",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "customer_code": "DP0042",
+      "visit_date_offset_days": -50,
+      "our_participants": ["孙八"],
+      "their_participants": ["庞立新"],
+      "summary": "基层医疗信息化建设需要把多个社康点的数据汇聚到区级平台，对方希望我方参与网络侧的方案设计，并保障医疗数据的传输安全。",
+      "key_conclusions": "参与方案设计，重点考虑数据安全。",
+      "owner_manager_name": "孙八",
+      "follow_ups": [
+        {
+          "content": "提交社康数据汇聚网络安全方案",
+          "due_offset_days": -7,
+          "priority": "high",
+          "status": "pending"
+        }
+      ]
+    }
+  ],
+  "standalone_follow_ups": [
+    {
+      "customer_code": "DP0014",
+      "content": "整理通航产业园内其他企业的网络需求",
+      "due_offset_days": 12,
+      "priority": "low",
+      "status": "pending"
+    },
+    {
+      "customer_code": "DP0016",
+      "content": "回访酒店客房改造后的住客网络反馈",
+      "due_offset_days": -9,
+      "priority": "medium",
+      "status": "pending"
+    },
+    {
+      "customer_code": "DP0009",
+      "content": "跟进新厂区弱电施工进度",
+      "due_offset_days": 14,
+      "priority": "low",
+      "status": "pending"
+    },
+    {
+      "customer_code": "DP0021",
+      "content": "整理车路协同试点的网络时延测试数据",
+      "due_offset_days": 0,
+      "priority": "medium",
+      "status": "pending"
+    },
+    {
+      "customer_code": "DP0039",
+      "content": "确认检测设备出口业务是否需要跨境链路",
+      "due_offset_days": 5,
+      "priority": "low",
+      "status": "pending"
+    },
+    {
+      "customer_code": "DP0040",
+      "content": "整理景区票务系统的历史故障时间线",
+      "due_offset_days": -3,
+      "priority": "medium",
+      "status": "pending"
+    },
+    {
+      "customer_code": "DP0041",
+      "content": "核对售电侧结算系统的对账周期",
+      "due_offset_days": 3,
+      "priority": "low",
+      "status": "pending"
+    },
+    {
+      "customer_code": "DP0036",
+      "content": "收集口腔连锁多门店组网的实地情况",
+      "due_offset_days": 20,
+      "priority": "low",
+      "status": "closed",
+      "status_note": "对方暂停该项目，本期关闭"
+    },
+    {
+      "customer_code": "DP0025",
+      "content": "整理游艇会会员系统的数据迁移风险评估结论",
+      "due_offset_days": 1,
+      "priority": "medium",
+      "status": "pending"
+    }
+  ]
+}
