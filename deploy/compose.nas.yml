@@ -57,6 +57,8 @@ services:
     #    拒绝启动" + 生成命令），排查路径清楚得多。
     #    （需要 Docker Compose v2.24+ 才支持 `required` 字段。）
     env_file:
+      - path: ../contracts.local.env
+        required: false
       - path: ../.env
         required: false
     environment:

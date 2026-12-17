@@ -27,6 +27,7 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.enums import (
     CONTRACT_FILTER_DUE_LATER_DAYS,
     CONTRACT_FILTER_DUE_SOON_DAYS,
@@ -88,9 +89,7 @@ def _norm_ownership_from_import(raw: object) -> str | None:
 #: 归一匹配的机构地域前缀（长前缀优先迭代剥离）。
 #: 源数据里同一个局存在「星海市示范新区政务…」「示范新区政务…」「南岭…」等多种写法，
 #: 剥掉地域前缀后只剩机构主体名，才能跨写法对齐。
-_ORG_PREFIXES: tuple[str, ...] = tuple(
-    sorted({"星海市示范新区", "星海市", "示范新区", "南岭省", "南岭"}, key=len, reverse=True)
-)
+_ORG_PREFIXES = settings.contract_org_prefixes
 
 #: 归一匹配忽略的分隔/修饰字符（NFKC 已把全角括号/逗号等折成半角，这里保留全角变体兜底）。
 _NAME_NOISE_CHARS: frozenset[str] = frozenset(

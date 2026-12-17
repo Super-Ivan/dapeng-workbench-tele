@@ -22,6 +22,7 @@
 **/*原始参考资料*/
 资料备份/
 **/资料备份/
+contracts.local.env
 .env
 .env.*
 **/.env

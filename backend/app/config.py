@@ -20,7 +20,7 @@ from datetime import timedelta
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # --- 路径基准 ---
@@ -65,7 +65,7 @@ class Settings(BaseSettings):
     """全部运行时配置。环境变量名大小写不敏感。"""
 
     model_config = SettingsConfigDict(
-        env_file=(REPO_DIR / ".env", BACKEND_DIR / ".env"),
+        env_file=(REPO_DIR / "contracts.local.env", REPO_DIR / ".env", BACKEND_DIR / ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
         case_sensitive=False,
@@ -77,6 +77,15 @@ class Settings(BaseSettings):
     environment: str = "development"  # development / production
     log_level: str = "INFO"
     region_name: str = "示范新区"  # 开源通用化：换片区只改这里与 region profile
+
+    contract_org_prefixes: tuple[str, ...] = ('星海市示范新区', '示范新区', '南岭省', '星海市', '南岭')
+
+    @field_validator("contract_org_prefixes")
+    @classmethod
+    def validated_prefixes(cls, values: tuple[str, ...]) -> tuple[str, ...]:
+        if len(values) > 128 or any(not v or len(v) > 64 or not v.isalnum() for v in values):
+            raise ValueError("机构前缀必须是 1 至 64 个汉字、字母或数字")
+        return tuple(sorted(set(values), key=lambda s: (-len(s), s)))
 
     # --- 认证（PRD m1-auth） ---
     auth_password_hash: str = Field(

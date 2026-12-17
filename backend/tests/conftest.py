@@ -31,6 +31,7 @@ os.environ["INGEST_TOKEN"] = TEST_INGEST_TOKEN
 os.environ["AGENT_TOKEN"] = TEST_AGENT_TOKEN
 os.environ["ENVIRONMENT"] = "development"
 os.environ["SCHEDULER_ENABLED"] = "false"
+os.environ["CONTRACT_ORG_PREFIXES"] = '["星海市示范新区", "示范新区", "南岭省", "星海市", "南岭"]'
 # 对外地址种子置空：导入期 config 会读仓库根 .env（若开发者本地填了
 # WORKBENCH_PUBLIC_URL），会让"无覆盖 → 自动推断"的测试出现非预期覆盖值。
 os.environ["WORKBENCH_PUBLIC_URL"] = ""

@@ -43,6 +43,8 @@ services:
     # `required: false` 的理由见 compose.nas.yml 里的同款注释：
     # .env 被 gitignore，缺失时不该在解析阶段硬失败（要让服务自己报明确原因）
     env_file:
+      - path: ../contracts.local.env
+        required: false
       - path: ../.env
         required: false
     environment:

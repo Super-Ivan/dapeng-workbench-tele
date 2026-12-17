@@ -33,7 +33,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000
 ## 按团队定制
 
 - [演示数据](backend/seeds/) 全部使用合成样本。真实客户清单、导入表、备份与 `.env` 留在部署环境。
-- [区域配置](backend/region/) 提供示范项目池。切换区域时一并核对[合同匹配](backend/app/services/existing_contracts.py)里的示例行政区前缀。
+- [区域配置](backend/region/) 提供示范项目池。[合同匹配](backend/app/services/existing_contracts.py) 的地区前缀由 CONTRACT_ORG_PREFIXES 设置。可在根目录 contracts.local.env 写入 JSON 数组，格式见 [.env.example](.env.example)。缺省使用虚构前缀，空数组禁用。环境变量与主 .env 优先。精确匹配、歧义拒绝规则不变。
 - [采集对接规范](docs/COLLECTOR-CONTRACT.md) 说明外部采集器如何送入动态。采集器独立部署。
 - [容器部署](deploy/compose.nas.yml) 将构建后的前端交给 API 同端口托管。先核对数据卷和备份目录，再接入业务数据。
 
